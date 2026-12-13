@@ -1,0 +1,236 @@
+{% extends "base.html" %}
+
+{% block title %}Book Donation Appointment | {{ brand_name }}{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+      <div>
+        <span class="bdms-pill mb-2">Donor Scheduling</span>
+        <h2 class="fw-bold text-dark mt-2 mb-1">Book a Blood Donation Appointment</h2>
+        <p class="text-secondary mb-0">
+          Choose a donation centre, preferred date, and an available time slot.
+        </p>
+      </div>
+      <a href="{{ url_for('donor_dashboard') }}" class="btn btn-outline-bdms btn-sm px-3">
+        <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+      </a>
+    </div>
+
+    <div class="row g-4">
+      <!-- Appointment Booking Form -->
+      <div class="col-lg-7">
+        <div class="bdms-card p-4">
+          <h5 class="fw-bold text-dark mb-3">
+            <i class="bi bi-calendar2-plus-fill text-danger me-2"></i>Appointment Details
+          </h5>
+
+          <form
+            method="post"
+            action="{{ url_for('donor_appointments') }}"
+            class="needs-validation"
+            id="appointmentBookingForm"
+            data-slots-api="{{ url_for('api_appointment_slots') }}"
+            novalidate
+          >
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="donor_name" class="form-label fw-semibold">Donor Name</label>
+                <input
+                  type="text"
+                  class="form-control bg-light"
+                  id="donor_name"
+                  value="{{ donor.full_name }}"
+                  readonly
+                />
+                <div class="form-text">Fetched automatically from your donor account.</div>
+              </div>
+
+              <div class="col-md-3">
+                <label for="donor_blood_group" class="form-label fw-semibold">Blood Group</label>
+                <input
+                  type="text"
+                  class="form-control bg-light fw-bold text-danger"
+                  id="donor_blood_group"
+                  value="{{ donor.blood_group }}"
+                  readonly
+                />
+              </div>
+
+              <div class="col-md-3">
+                <label for="contact_number" class="form-label fw-semibold">Contact Number</label>
+                <input
+                  type="tel"
+                  class="form-control"
+                  id="contact_number"
+                  name="contact_number"
+                  value="{{ form_data.get('contact_number', donor.phone) }}"
+                  minlength="10"
+                  maxlength="20"
+                  required
+                />
+                <div class="invalid-feedback">Enter a valid 10–15 digit phone number.</div>
+              </div>
+
+              <div class="col-md-7">
+                <label for="donation_centre_id" class="form-label fw-semibold">Donation Centre / Location</label>
+                <select class="form-select" id="donation_centre_id" name="donation_centre_id" required>
+                  <option value="" disabled {% if not selected_centre_id %}selected{% endif %}>Select a donation centre</option>
+                  {% for centre in centres %}
+                    <option
+                      value="{{ centre.id }}"
+                      {% if selected_centre_id == centre.id %}selected{% endif %}
+                    >
+                      {{ centre.name }} — {{ centre.city }}{% if centre.address %} ({{ centre.address }}){% endif %}
+                    </option>
+                  {% endfor %}
+                </select>
+                <div class="invalid-feedback">Please select a donation centre.</div>
+              </div>
+
+              <div class="col-md-5">
+                <label for="appointment_date" class="form-label fw-semibold">Preferred Donation Date</label>
+                <input
+                  type="date"
+                  class="form-control"
+                  id="appointment_date"
+                  name="appointment_date"
+                  value="{{ selected_date }}"
+                  min="{{ min_date }}"
+                  required
+                />
+                <div class="invalid-feedback">Please choose today or a future date.</div>
+              </div>
+
+              <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <label class="form-label fw-semibold mb-0">Available Time Slots</label>
+                  <span class="small text-muted" id="slotStatusHint">
+                    Showing availability for {{ selected_date }}
+                  </span>
+                </div>
+
+                <div class="row g-2" id="timeSlotsGrid">
+                  {% for slot in slots %}
+                    <div class="col-sm-6">
+                      <label
+                        class="bdms-slot-option w-100 {% if not slot.is_available %}disabled{% endif %}"
+                        for="slot_{{ slot.id }}"
+                      >
+                        <input
+                          type="radio"
+                          class="form-check-input me-2 slot-radio"
+                          id="slot_{{ slot.id }}"
+                          name="time_slot_id"
+                          value="{{ slot.id }}"
+                          {% if form_data.get('time_slot_id')|string == slot.id|string and slot.is_available %}checked{% endif %}
+                          {% if not slot.is_available %}disabled{% endif %}
+                          required
+                        />
+                        <div class="d-flex justify-content-between align-items-center w-100">
+                          <span class="fw-semibold small">{{ slot.label }}</span>
+                          {% if slot.is_past %}
+                            <span class="badge bg-secondary-subtle text-secondary border">Past</span>
+                          {% elif slot.is_full %}
+                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Full</span>
+                          {% else %}
+                            <span class="badge bg-success-subtle text-success border border-success-subtle">
+                              {{ slot.remaining }}/{{ slot.max_capacity }} left
+                            </span>
+                          {% endif %}
+                        </div>
+                      </label>
+                    </div>
+                  {% endfor %}
+                </div>
+                <div class="form-text mt-2">
+                  Past time slots and slots at full capacity cannot be selected.
+                </div>
+              </div>
+
+              <div class="col-12">
+                <label for="notes" class="form-label fw-semibold">Optional Notes</label>
+                <textarea
+                  class="form-control"
+                  id="notes"
+                  name="notes"
+                  rows="2"
+                  maxlength="300"
+                  placeholder="Any special notes for the donation centre (optional)"
+                >{{ form_data.get('notes', '') }}</textarea>
+              </div>
+
+              <div class="col-12 pt-2">
+                <button type="submit" class="btn btn-bdms px-4">
+                  <i class="bi bi-check2-circle me-2"></i>Confirm Appointment
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Donor's Appointments History -->
+      <div class="col-lg-5">
+        <div class="bdms-card p-4 h-100">
+          <h5 class="fw-bold text-dark mb-3">
+            <i class="bi bi-clock-history text-danger me-2"></i>My Appointments
+          </h5>
+
+          {% if my_appointments %}
+            <div class="d-grid gap-3">
+              {% for appt in my_appointments %}
+                <div class="p-3 rounded-3 border bg-light">
+                  <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                    <div>
+                      <div class="fw-bold text-dark">
+                        {{ appt.appointment_date }} &bull; {{ appt.slot_label }}
+                      </div>
+                      <div class="small text-secondary">
+                        <i class="bi bi-hospital me-1"></i>{{ appt.centre_name }}, {{ appt.centre_city }}
+                      </div>
+                    </div>
+                    <span class="badge {% if appt.status == 'Confirmed' %}bg-success{% elif appt.status == 'Completed' %}bg-primary{% else %}bg-secondary{% endif %}">
+                      {{ appt.status }}
+                    </span>
+                  </div>
+
+                  <div class="small text-muted mb-2">
+                    Blood Group: <strong class="text-danger">{{ appt.blood_group }}</strong>
+                    &bull; Contact: {{ appt.contact_number }}
+                  </div>
+
+                  {% if appt.notes %}
+                    <div class="small text-secondary fst-italic mb-2">"{{ appt.notes }}"</div>
+                  {% endif %}
+
+                  {% if appt.status == 'Confirmed' %}
+                    <form
+                      method="post"
+                      action="{{ url_for('cancel_donor_appointment', appointment_id=appt.id) }}"
+                      data-confirm="Cancel your appointment on {{ appt.appointment_date }} ({{ appt.slot_label }})?"
+                    >
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                      <button type="submit" class="btn btn-outline-danger btn-sm">
+                        <i class="bi bi-x-circle me-1"></i>Cancel Appointment
+                      </button>
+                    </form>
+                  {% endif %}
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="text-center py-4 text-secondary small">
+              <i class="bi bi-calendar-x fs-2 d-block mb-2 text-muted"></i>
+              You haven't booked any donation appointments yet.
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

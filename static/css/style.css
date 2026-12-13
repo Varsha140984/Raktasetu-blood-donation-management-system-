@@ -1,0 +1,237 @@
+/* ==========================================================================
+   Blood Donation Management System - Custom Stylesheet
+   Palette: Red (#C81E1E / #DC2626), White (#FFFFFF), Light Grey (#F4F6F8)
+   ========================================================================== */
+
+:root {
+  --bdms-red: #c81e1e;
+  --bdms-red-dark: #991b1b;
+  --bdms-red-soft: #fef2f2;
+  --bdms-red-border: #fecaca;
+  --bdms-bg: #f4f6f8;
+  --bdms-surface: #ffffff;
+  --bdms-border: #e5e7eb;
+  --bdms-text: #1f2937;
+  --bdms-muted: #6b7280;
+}
+
+body {
+  background-color: var(--bdms-bg);
+  color: var(--bdms-text);
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1 0 auto;
+}
+
+/* Navbar */
+.bdms-navbar {
+  background-color: var(--bdms-surface);
+  border-bottom: 1px solid var(--bdms-border);
+  box-shadow: 0 2px 10px rgba(17, 24, 39, 0.04);
+}
+
+.bdms-brand-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--bdms-red), var(--bdms-red-dark));
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+}
+
+.navbar-nav .nav-link {
+  color: var(--bdms-text);
+  font-weight: 500;
+  padding: 0.5rem 0.85rem;
+  border-radius: 0.5rem;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.navbar-nav .nav-link:hover,
+.navbar-nav .nav-link.active {
+  color: var(--bdms-red);
+  background-color: var(--bdms-red-soft);
+}
+
+/* Buttons */
+.btn-bdms {
+  background-color: var(--bdms-red);
+  border-color: var(--bdms-red);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.btn-bdms:hover,
+.btn-bdms:focus {
+  background-color: var(--bdms-red-dark);
+  border-color: var(--bdms-red-dark);
+  color: #ffffff;
+}
+
+.btn-outline-bdms {
+  color: var(--bdms-red);
+  border-color: var(--bdms-red);
+  background-color: transparent;
+  font-weight: 600;
+}
+
+.btn-outline-bdms:hover,
+.btn-outline-bdms:focus {
+  background-color: var(--bdms-red);
+  border-color: var(--bdms-red);
+  color: #ffffff;
+}
+
+/* Hero Section */
+.bdms-hero {
+  background: linear-gradient(135deg, #ffffff 0%, #fef2f2 60%, #f4f6f8 100%);
+  border-bottom: 1px solid var(--bdms-border);
+}
+
+.bdms-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background-color: var(--bdms-red-soft);
+  color: var(--bdms-red);
+  border: 1px solid var(--bdms-red-border);
+  border-radius: 999px;
+  padding: 0.35rem 0.9rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* Cards */
+.bdms-card {
+  background-color: var(--bdms-surface);
+  border: 1px solid var(--bdms-border);
+  border-radius: 1rem;
+  box-shadow: 0 4px 16px rgba(17, 24, 39, 0.04);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.bdms-card-hover:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(17, 24, 39, 0.08);
+}
+
+.bdms-stat-card {
+  background-color: var(--bdms-surface);
+  border: 1px solid var(--bdms-border);
+  border-top: 4px solid var(--bdms-red);
+  border-radius: 0.9rem;
+  padding: 1.25rem;
+  box-shadow: 0 4px 12px rgba(17, 24, 39, 0.04);
+}
+
+/* Blood Group Badge */
+.blood-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 52px;
+  height: 52px;
+  padding: 0 0.75rem;
+  border-radius: 0.85rem;
+  background: linear-gradient(135deg, var(--bdms-red), var(--bdms-red-dark));
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 1.1rem;
+  letter-spacing: 0.02em;
+  box-shadow: 0 4px 10px rgba(200, 30, 30, 0.25);
+}
+
+.blood-badge-sm {
+  display: inline-block;
+  padding: 0.25rem 0.6rem;
+  border-radius: 0.45rem;
+  background-color: var(--bdms-red-soft);
+  color: var(--bdms-red);
+  border: 1px solid var(--bdms-red-border);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+/* Awareness Icon Box */
+.awareness-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 0.75rem;
+  background-color: var(--bdms-red-soft);
+  color: var(--bdms-red);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+}
+
+/* Privacy Notice Box */
+.privacy-box {
+  background-color: #f9fafb;
+  border: 1px dashed #d1d5db;
+  border-radius: 0.65rem;
+  padding: 0.65rem 0.85rem;
+  font-size: 0.85rem;
+  color: var(--bdms-muted);
+}
+
+/* Form Focus */
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--bdms-red);
+  box-shadow: 0 0 0 0.2rem rgba(200, 30, 30, 0.15);
+}
+
+/* Footer */
+.bdms-footer {
+  background-color: #ffffff;
+  border-top: 1px solid var(--bdms-border);
+  color: var(--bdms-muted);
+}
+
+.bdms-footer a {
+  color: var(--bdms-text);
+  text-decoration: none;
+}
+
+.bdms-footer a:hover {
+  color: var(--bdms-red);
+}
+
+/* Appointment Time-Slot Cards */
+.bdms-slot-option {
+  display: flex;
+  align-items: center;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--bdms-border);
+  border-radius: 0.65rem;
+  background-color: var(--bdms-surface);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.bdms-slot-option:hover:not(.disabled) {
+  border-color: var(--bdms-red);
+  background-color: var(--bdms-red-soft);
+}
+
+.bdms-slot-option:has(.slot-radio:checked) {
+  border-color: var(--bdms-red);
+  background-color: var(--bdms-red-soft);
+  box-shadow: 0 0 0 2px rgba(200, 30, 30, 0.15);
+}
+
+.bdms-slot-option.disabled {
+  background-color: #f9fafb;
+  color: var(--bdms-muted);
+  cursor: not-allowed;
+  opacity: 0.75;
+}

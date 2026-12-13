@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Donor Login | {{ brand_name }}{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-7 col-lg-5">
+        <div class="bdms-card p-4 p-md-5">
+          <div class="btn-group w-100 mb-4" role="group" aria-label="Login portal switch">
+            <a href="{{ url_for('donor_login') }}" class="btn btn-bdms">Donor Login</a>
+            <a href="{{ url_for('admin_login') }}" class="btn btn-outline-secondary">Admin Login</a>
+          </div>
+
+          <div class="text-center mb-4">
+            <div class="awareness-icon mx-auto mb-2">
+              <i class="bi bi-person-heart"></i>
+            </div>
+            <h3 class="fw-bold text-dark">Donor Sign In</h3>
+            <p class="text-secondary small mb-0">Access your profile and manage donation availability.</p>
+          </div>
+
+          <form method="post" action="{{ url_for('donor_login') }}" class="needs-validation" novalidate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+            <div class="mb-3">
+              <label for="email" class="form-label fw-semibold">Email Address</label>
+              <input
+                type="email"
+                class="form-control"
+                id="email"
+                name="email"
+                value="{{ email }}"
+                placeholder="aarav.sharma@example.com"
+                required
+              />
+              <div class="invalid-feedback">Please enter your registered email.</div>
+            </div>
+
+            <div class="mb-4">
+              <label for="password" class="form-label fw-semibold">Password</label>
+              <input
+                type="password"
+                class="form-control"
+                id="password"
+                name="password"
+                required
+              />
+              <div class="invalid-feedback">Please enter your password.</div>
+            </div>
+
+            <button type="submit" class="btn btn-bdms w-100 py-2">
+              <i class="bi bi-box-arrow-in-right me-2"></i>Login as Donor
+            </button>
+          </form>
+
+          <div class="privacy-box mt-4">
+            <div class="fw-semibold text-dark mb-1">Sample Donor Account (Testing):</div>
+            <div>Email: <code>aarav.sharma@example.com</code></div>
+            <div>Password: <code>Donor@123</code></div>
+          </div>
+
+          <p class="text-center small text-secondary mt-3 mb-0">
+            New donor?
+            <a href="{{ url_for('register') }}" class="text-danger fw-semibold text-decoration-none">Create an account</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

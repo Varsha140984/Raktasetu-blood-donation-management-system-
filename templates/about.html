@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}About | {{ brand_name }}{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="row gy-4 align-items-center mb-5">
+      <div class="col-lg-7">
+        <span class="bdms-pill mb-2">About the Platform</span>
+        <h1 class="fw-bold text-dark mt-2 mb-3">About {{ brand_name }}</h1>
+        <p class="text-secondary">
+          <strong>{{ brand_name }}</strong> (Blood Donation Management System) is built as a reliable, scalable web application tailored
+          for deployment on an AWS EC2 Ubuntu cloud instance. It bridges the gap between willing
+          blood donors, patients requiring urgent transfusions, and blood bank administrators.
+        </p>
+        <p class="text-secondary mb-0">
+          Donor privacy is treated as a core design principle: private phone numbers and email
+          addresses are never shown publicly on donor search results unless the donor explicitly grants
+          consent.
+        </p>
+      </div>
+      <div class="col-lg-5">
+        <div class="bdms-card p-4">
+          <h5 class="fw-bold text-dark mb-3">
+            <i class="bi bi-cloud-check-fill text-danger me-2"></i>Technology Architecture
+          </h5>
+          <ul class="list-unstyled mb-0 small text-secondary d-grid gap-2">
+            <li><i class="bi bi-check-circle-fill text-danger me-2"></i><strong>Frontend:</strong> HTML5, CSS3, JavaScript &amp; Bootstrap 5</li>
+            <li><i class="bi bi-check-circle-fill text-danger me-2"></i><strong>Backend:</strong> Python Flask with Gunicorn WSGI</li>
+            <li><i class="bi bi-check-circle-fill text-danger me-2"></i><strong>Database:</strong> SQLite with indexed queries</li>
+            <li><i class="bi bi-check-circle-fill text-danger me-2"></i><strong>Security:</strong> Werkzeug password hashing &amp; CSRF tokens</li>
+            <li><i class="bi bi-check-circle-fill text-danger me-2"></i><strong>Cloud Host:</strong> AWS EC2 Ubuntu + Nginx reverse proxy</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Blood Group Compatibility Table -->
+    <div class="bdms-card p-4 mb-4">
+      <h4 class="fw-bold text-dark mb-3">Blood Group Compatibility Guide</h4>
+      <div class="table-responsive">
+        <table class="table table-bordered align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Blood Group</th>
+              <th>Can Donate Red Cells To</th>
+              <th>Can Receive Red Cells From</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="blood-badge-sm">O-</span></td>
+              <td>All Blood Groups (Universal Donor)</td>
+              <td>O-</td>
+            </tr>
+            <tr>
+              <td><span class="blood-badge-sm">O+</span></td>
+              <td>O+, A+, B+, AB+</td>
+              <td>O+, O-</td>
+            </tr>
+            <tr>
+              <td><span class="blood-badge-sm">A-</span></td>
+              <td>A-, A+, AB-, AB+</td>
+              <td>A-, O-</td>
+            </tr>
+            <tr>
+              <td><span class="blood-badge-sm">A+</span></td>
+              <td>A+, AB+</td>
+              <td>A+, A-, O+, O-</td>
+            </tr>
+            <tr>
+              <td><span class="blood-badge-sm">B-</span></td>
+              <td>B-, B+, AB-, AB+</td>
+              <td>B-, O-</td>
+            </tr>
+            <tr>
+              <td><span class="blood-badge-sm">B+</span></td>
+              <td>B+, AB+</td>
+              <td>B+, B-, O+, O-</td>
+            </tr>
+            <tr>
+              <td><span class="blood-badge-sm">AB-</span></td>
+              <td>AB-, AB+</td>
+              <td>AB-, A-, B-, O-</td>
+            </tr>
+            <tr>
+              <td><span class="blood-badge-sm">AB+</span></td>
+              <td>AB+ Only</td>
+              <td>All Blood Groups (Universal Recipient)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="text-center pt-2">
+      <a href="{{ url_for('register') }}" class="btn btn-bdms px-4 me-2">Become a Donor</a>
+      <a href="{{ url_for('request_blood') }}" class="btn btn-outline-bdms px-4">Request Blood</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

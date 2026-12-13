@@ -1,0 +1,434 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard | {{ brand_name }}{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+      <div>
+        <span class="bdms-pill mb-2">Administration Console</span>
+        <h2 class="fw-bold text-dark mt-2 mb-0">Admin Dashboard</h2>
+      </div>
+      <div class="small text-secondary">
+        Signed in as <strong>{{ current_user_name }}</strong>
+      </div>
+    </div>
+
+    <!-- Summary KPI Cards -->
+    <div class="row g-3 mb-5">
+      <div class="col-6 col-lg-3">
+        <div class="bdms-stat-card h-100">
+          <div class="text-muted small fw-semibold">Total Donors</div>
+          <div class="fs-2 fw-bold text-dark mt-1">{{ counts.total_donors }}</div>
+          <div class="small text-success mt-1">{{ counts.available_donors }} available</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="bdms-stat-card h-100">
+          <div class="text-muted small fw-semibold">Total Blood Requests</div>
+          <div class="fs-2 fw-bold text-dark mt-1">{{ counts.total_requests }}</div>
+          <div class="small text-secondary mt-1">{{ counts.fulfilled_requests }} fulfilled</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="bdms-stat-card h-100">
+          <div class="text-muted small fw-semibold">Pending Requests</div>
+          <div class="fs-2 fw-bold text-warning mt-1">{{ counts.pending_requests }}</div>
+          <div class="small text-secondary mt-1">Awaiting review</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="bdms-stat-card h-100">
+          <div class="text-muted small fw-semibold">Approved Requests</div>
+          <div class="fs-2 fw-bold text-danger mt-1">{{ counts.approved_requests }}</div>
+          <div class="small text-secondary mt-1">Active coordination</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Donor Appointments Management -->
+    <div class="bdms-card p-4 mb-5">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <div>
+          <h4 class="fw-bold text-dark mb-0">
+            <i class="bi bi-calendar-check-fill text-danger me-2"></i>Donor Appointments
+          </h4>
+          <div class="small text-secondary mt-1">
+            {{ counts.confirmed_appointments }} confirmed / {{ counts.total_appointments }} total bookings
+          </div>
+        </div>
+
+        <form method="get" action="{{ url_for('admin_dashboard') }}" class="d-flex flex-wrap gap-2">
+          <select class="form-select form-select-sm" name="appt_status" style="width: auto;">
+            <option value="All" {% if appt_status_filter == 'All' %}selected{% endif %}>All Statuses</option>
+            {% for st in appointment_statuses %}
+              <option value="{{ st }}" {% if appt_status_filter == st %}selected{% endif %}>{{ st }}</option>
+            {% endfor %}
+          </select>
+          <input
+            type="date"
+            class="form-control form-control-sm"
+            name="appt_date"
+            value="{{ appt_date_filter }}"
+            style="width: auto;"
+          />
+          <button type="submit" class="btn btn-bdms btn-sm">Filter</button>
+          {% if appt_status_filter != 'All' or appt_date_filter %}
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary btn-sm">Reset</a>
+          {% endif %}
+        </form>
+      </div>
+
+      {% if appointments %}
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0 small">
+            <thead class="table-light">
+              <tr>
+                <th>ID</th>
+                <th>Donor</th>
+                <th>Group</th>
+                <th>Date &amp; Slot</th>
+                <th>Donation Centre</th>
+                <th>Contact</th>
+                <th>Status</th>
+                <th class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for appt in appointments %}
+                <tr>
+                  <td class="fw-semibold">#{{ appt.id }}</td>
+                  <td class="fw-semibold text-dark">{{ appt.donor_name }}</td>
+                  <td><span class="blood-badge-sm">{{ appt.blood_group }}</span></td>
+                  <td>
+                    <div class="fw-semibold">{{ appt.appointment_date }}</div>
+                    <div class="text-muted">{{ appt.slot_label }}</div>
+                  </td>
+                  <td>{{ appt.centre_name }}, {{ appt.centre_city }}</td>
+                  <td>{{ appt.contact_number }}</td>
+                  <td>
+                    <span class="badge {% if appt.status == 'Confirmed' %}bg-success{% elif appt.status == 'Completed' %}bg-primary{% else %}bg-secondary{% endif %}">
+                      {{ appt.status }}
+                    </span>
+                  </td>
+                  <td class="text-end">
+                    <div class="d-inline-flex flex-wrap gap-1 justify-content-end">
+                      {% if appt.status != 'Completed' %}
+                        <form method="post" action="{{ url_for('admin_update_appointment_status', appointment_id=appt.id) }}">
+                          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                          <input type="hidden" name="status" value="Completed" />
+                          <button type="submit" class="btn btn-outline-primary btn-sm">Complete</button>
+                        </form>
+                      {% endif %}
+                      {% if appt.status != 'Cancelled' %}
+                        <form method="post" action="{{ url_for('admin_update_appointment_status', appointment_id=appt.id) }}">
+                          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                          <input type="hidden" name="status" value="Cancelled" />
+                          <button type="submit" class="btn btn-outline-secondary btn-sm">Cancel</button>
+                        </form>
+                      {% endif %}
+                      <form
+                        method="post"
+                        action="{{ url_for('admin_delete_appointment', appointment_id=appt.id) }}"
+                        data-confirm="Delete appointment #{{ appt.id }}?"
+                      >
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                        <button type="submit" class="btn btn-outline-danger btn-sm">
+                          <i class="bi bi-trash"></i>
+                        </button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="text-secondary small mb-0">No donor appointments match the selected filter.</p>
+      {% endif %}
+    </div>
+
+    <!-- Time-Slot Capacity Management -->
+    <div class="bdms-card p-4 mb-5">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <h4 class="fw-bold text-dark mb-0">
+          <i class="bi bi-clock-fill text-danger me-2"></i>Time-Slot Management
+        </h4>
+      </div>
+
+      <div class="table-responsive mb-4">
+        <table class="table table-hover align-middle mb-0 small">
+          <thead class="table-light">
+            <tr>
+              <th>Time Slot</th>
+              <th>Window</th>
+              <th>Status</th>
+              <th>Max Capacity (Per Centre / Day)</th>
+              <th class="text-end">Toggle Active</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for slot in time_slots %}
+              <tr>
+                <td class="fw-semibold text-dark">{{ slot.label }}</td>
+                <td>{{ slot.start_time }} – {{ slot.end_time }}</td>
+                <td>
+                  {% if slot.is_active %}
+                    <span class="badge bg-success-subtle text-success border border-success-subtle">Active</span>
+                  {% else %}
+                    <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">Inactive</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <form method="post" action="{{ url_for('admin_update_time_slot', slot_id=slot.id) }}" class="d-inline-flex align-items-center gap-2">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                    <input
+                      type="number"
+                      class="form-control form-control-sm"
+                      name="max_capacity"
+                      value="{{ slot.max_capacity }}"
+                      min="1"
+                      max="100"
+                      style="width: 80px;"
+                      required
+                    />
+                    <button type="submit" class="btn btn-outline-bdms btn-sm">Save</button>
+                  </form>
+                </td>
+                <td class="text-end">
+                  <form method="post" action="{{ url_for('admin_update_time_slot', slot_id=slot.id) }}" class="d-inline">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                    <input type="hidden" name="is_active" value="{{ 0 if slot.is_active else 1 }}" />
+                    <button type="submit" class="btn btn-outline-secondary btn-sm">
+                      {% if slot.is_active %}Disable{% else %}Enable{% endif %}
+                    </button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <form method="post" action="{{ url_for('admin_create_time_slot') }}" class="row g-2 align-items-end border-top pt-3">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <div class="col-md-3">
+          <label for="slot_start_time" class="form-label small fw-semibold mb-1">Start Time</label>
+          <input type="time" class="form-control form-control-sm" id="slot_start_time" name="start_time" required />
+        </div>
+        <div class="col-md-3">
+          <label for="slot_end_time" class="form-label small fw-semibold mb-1">End Time</label>
+          <input type="time" class="form-control form-control-sm" id="slot_end_time" name="end_time" required />
+        </div>
+        <div class="col-md-3">
+          <label for="slot_label" class="form-label small fw-semibold mb-1">Label (Optional)</label>
+          <input type="text" class="form-control form-control-sm" id="slot_label" name="label" placeholder="e.g. 4:00 PM – 5:00 PM" />
+        </div>
+        <div class="col-md-1">
+          <label for="slot_capacity" class="form-label small fw-semibold mb-1">Capacity</label>
+          <input type="number" class="form-control form-control-sm" id="slot_capacity" name="max_capacity" value="5" min="1" max="100" required />
+        </div>
+        <div class="col-md-2">
+          <button type="submit" class="btn btn-bdms btn-sm w-100">
+            <i class="bi bi-plus-circle me-1"></i>Add Slot
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Blood Requests Management -->
+    <div class="bdms-card p-4 mb-5">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <h4 class="fw-bold text-dark mb-0">
+          <i class="bi bi-clipboard2-pulse-fill text-danger me-2"></i>Manage Blood Requests
+        </h4>
+
+        <form method="get" action="{{ url_for('admin_dashboard') }}" class="d-flex flex-wrap gap-2">
+          <select class="form-select form-select-sm" name="status" style="width: auto;">
+            <option value="All" {% if status_filter == 'All' %}selected{% endif %}>All Statuses</option>
+            {% for st in request_statuses %}
+              <option value="{{ st }}" {% if status_filter == st %}selected{% endif %}>{{ st }}</option>
+            {% endfor %}
+          </select>
+          <select class="form-select form-select-sm" name="blood_group" style="width: auto;">
+            <option value="">All Groups</option>
+            {% for bg in blood_groups %}
+              <option value="{{ bg }}" {% if blood_filter == bg %}selected{% endif %}>{{ bg }}</option>
+            {% endfor %}
+          </select>
+          <button type="submit" class="btn btn-bdms btn-sm">Filter</button>
+          {% if status_filter != 'All' or blood_filter %}
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary btn-sm">Reset</a>
+          {% endif %}
+        </form>
+      </div>
+
+      {% if blood_requests %}
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0 small">
+            <thead class="table-light">
+              <tr>
+                <th>ID</th>
+                <th>Patient</th>
+                <th>Group</th>
+                <th>Units</th>
+                <th>Hospital &amp; City</th>
+                <th>Contact Details</th>
+                <th>Urgency</th>
+                <th>Status</th>
+                <th class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for req in blood_requests %}
+                <tr>
+                  <td class="fw-semibold">#{{ req.id }}</td>
+                  <td>
+                    <div class="fw-semibold text-dark">{{ req.patient_name }}</div>
+                    {% if req.notes %}
+                      <div class="text-muted text-truncate" style="max-width: 180px;" title="{{ req.notes }}">
+                        {{ req.notes }}
+                      </div>
+                    {% endif %}
+                  </td>
+                  <td><span class="blood-badge-sm">{{ req.blood_group }}</span></td>
+                  <td>{{ req.required_units }}</td>
+                  <td>{{ req.hospital }}, {{ req.city }}</td>
+                  <td>{{ req.contact_details }}</td>
+                  <td>
+                    <span class="badge {% if req.urgency == 'Critical' %}bg-danger{% elif req.urgency == 'Urgent' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+                      {{ req.urgency }}
+                    </span>
+                  </td>
+                  <td>
+                    <span class="badge {% if req.status == 'Approved' %}bg-primary{% elif req.status == 'Fulfilled' %}bg-success{% elif req.status == 'Rejected' %}bg-dark{% else %}bg-warning text-dark{% endif %}">
+                      {{ req.status }}
+                    </span>
+                  </td>
+                  <td class="text-end">
+                    <div class="d-inline-flex flex-wrap gap-1 justify-content-end">
+                      {% if req.status != 'Approved' %}
+                        <form method="post" action="{{ url_for('admin_update_request_status', request_id=req.id) }}">
+                          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                          <input type="hidden" name="status" value="Approved" />
+                          <button type="submit" class="btn btn-outline-primary btn-sm">Approve</button>
+                        </form>
+                      {% endif %}
+                      {% if req.status != 'Fulfilled' %}
+                        <form method="post" action="{{ url_for('admin_update_request_status', request_id=req.id) }}">
+                          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                          <input type="hidden" name="status" value="Fulfilled" />
+                          <button type="submit" class="btn btn-outline-success btn-sm">Fulfill</button>
+                        </form>
+                      {% endif %}
+                      {% if req.status != 'Rejected' %}
+                        <form method="post" action="{{ url_for('admin_update_request_status', request_id=req.id) }}">
+                          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                          <input type="hidden" name="status" value="Rejected" />
+                          <button type="submit" class="btn btn-outline-secondary btn-sm">Reject</button>
+                        </form>
+                      {% endif %}
+                      <form
+                        method="post"
+                        action="{{ url_for('admin_delete_request', request_id=req.id) }}"
+                        data-confirm="Delete blood request #{{ req.id }}?"
+                      >
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                        <button type="submit" class="btn btn-outline-danger btn-sm">
+                          <i class="bi bi-trash"></i>
+                        </button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="text-secondary small mb-0">No blood requests match the selected filter.</p>
+      {% endif %}
+    </div>
+
+    <!-- Donors Management -->
+    <div class="bdms-card p-4">
+      <h4 class="fw-bold text-dark mb-3">
+        <i class="bi bi-people-fill text-danger me-2"></i>Manage Registered Donors
+      </h4>
+
+      {% if donors %}
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0 small">
+            <thead class="table-light">
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Group</th>
+                <th>Age / Gender</th>
+                <th>City</th>
+                <th>Contact (Admin View)</th>
+                <th>Consent</th>
+                <th>Availability</th>
+                <th class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for donor in donors %}
+                <tr>
+                  <td class="fw-semibold">#{{ donor.id }}</td>
+                  <td class="fw-semibold text-dark">{{ donor.full_name }}</td>
+                  <td><span class="blood-badge-sm">{{ donor.blood_group }}</span></td>
+                  <td>{{ donor.age }} / {{ donor.gender }}</td>
+                  <td>{{ donor.city }}</td>
+                  <td>
+                    <div>{{ donor.phone }}</div>
+                    <div class="text-muted">{{ donor.email }}</div>
+                  </td>
+                  <td>
+                    {% if donor.contact_consent %}
+                      <span class="badge bg-info-subtle text-info border border-info-subtle">Public</span>
+                    {% else %}
+                      <span class="badge bg-light text-secondary border">Private</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    {% if donor.is_available %}
+                      <span class="badge bg-success-subtle text-success border border-success-subtle">Available</span>
+                    {% else %}
+                      <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">Unavailable</span>
+                    {% endif %}
+                  </td>
+                  <td class="text-end">
+                    <div class="d-inline-flex gap-1">
+                      <form method="post" action="{{ url_for('admin_toggle_donor_availability', donor_id=donor.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                        <button type="submit" class="btn btn-outline-secondary btn-sm">
+                          Toggle Status
+                        </button>
+                      </form>
+                      <form
+                        method="post"
+                        action="{{ url_for('admin_delete_donor', donor_id=donor.id) }}"
+                        data-confirm="Remove donor {{ donor.full_name }} (#{{ donor.id }})?"
+                      >
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                        <button type="submit" class="btn btn-outline-danger btn-sm">
+                          <i class="bi bi-trash"></i>
+                        </button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="text-secondary small mb-0">No donors registered yet.</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+
+{% block title %}Find Donors | {{ brand_name }}{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+      <div>
+        <span class="bdms-pill mb-2">Donor Directory</span>
+        <h2 class="fw-bold text-dark mt-2 mb-1">Find Blood Donors</h2>
+        <p class="text-secondary small mb-0">
+          Search registered donors by blood group and city. Contact details are only displayed for
+          donors who have granted public consent.
+        </p>
+      </div>
+      <a href="{{ url_for('request_blood', blood_group=selected_blood_group, city=selected_city) }}" class="btn btn-bdms">
+        <i class="bi bi-clipboard2-plus me-2"></i>Submit Blood Request
+      </a>
+    </div>
+
+    <!-- Search Filter Form -->
+    <div class="bdms-card p-4 mb-4">
+      <form method="get" action="{{ url_for('find_donors') }}" class="row g-3 align-items-end">
+        <div class="col-md-4">
+          <label for="blood_group" class="form-label fw-semibold">Blood Group</label>
+          <select class="form-select" id="blood_group" name="blood_group">
+            <option value="">All Blood Groups</option>
+            {% for bg in blood_groups %}
+              <option value="{{ bg }}" {% if selected_blood_group == bg %}selected{% endif %}>{{ bg }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-md-4">
+          <label for="city" class="form-label fw-semibold">City</label>
+          <input
+            type="text"
+            class="form-control"
+            id="city"
+            name="city"
+            list="citySuggestions"
+            value="{{ selected_city }}"
+            placeholder="e.g., Bengaluru, Mumbai"
+          />
+          <datalist id="citySuggestions">
+            {% for c in cities %}
+              <option value="{{ c }}"></option>
+            {% endfor %}
+          </datalist>
+        </div>
+
+        <div class="col-md-2">
+          <div class="form-check mb-2">
+            <input
+              class="form-check-input"
+              type="checkbox"
+              id="only_available"
+              name="only_available"
+              value="1"
+              {% if only_available == '1' %}checked{% endif %}
+            />
+            <label class="form-check-label small fw-semibold" for="only_available">
+              Available only
+            </label>
+          </div>
+          <input type="hidden" name="only_available" value="0" id="only_available_fallback" disabled />
+        </div>
+
+        <div class="col-md-2 d-grid gap-2">
+          <button type="submit" class="btn btn-bdms">
+            <i class="bi bi-search me-1"></i>Search
+          </button>
+          {% if selected_blood_group or selected_city or only_available != '1' %}
+            <a href="{{ url_for('find_donors') }}" class="btn btn-outline-secondary btn-sm">Reset</a>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+
+    <!-- Search Results -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <span class="small text-secondary fw-semibold">
+        Showing {{ donors|length }} matching donor{{ '' if donors|length == 1 else 's' }}
+      </span>
+    </div>
+
+    {% if donors %}
+      <div class="row g-4">
+        {% for donor in donors %}
+          <div class="col-md-6 col-lg-4">
+            <div class="bdms-card bdms-card-hover p-4 h-100 d-flex flex-column">
+              <div class="d-flex justify-content-between align-items-start mb-3">
+                <div class="d-flex align-items-center gap-3">
+                  <div class="blood-badge">{{ donor.blood_group }}</div>
+                  <div>
+                    <h5 class="fw-bold text-dark mb-0">{{ donor.full_name }}</h5>
+                    <div class="small text-secondary">
+                      <i class="bi bi-geo-alt-fill text-danger me-1"></i>{{ donor.city }}
+                    </div>
+                  </div>
+                </div>
+                {% if donor.is_available %}
+                  <span class="badge bg-success-subtle text-success border border-success-subtle">Available</span>
+                {% else %}
+                  <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">Unavailable</span>
+                {% endif %}
+              </div>
+
+              <div class="small text-secondary mb-3">
+                <span><strong>Age:</strong> {{ donor.age }} yrs</span>
+                <span class="mx-2">&bull;</span>
+                <span><strong>Gender:</strong> {{ donor.gender }}</span>
+              </div>
+
+              <div class="mt-auto">
+                {% if donor.contact_consent and donor.public_phone %}
+                  <div class="p-3 rounded-3 bg-light border small">
+                    <div class="text-success fw-semibold mb-1">
+                      <i class="bi bi-unlock-fill me-1"></i>Verified Public Contact
+                    </div>
+                    <div><i class="bi bi-telephone-fill text-danger me-2"></i>{{ donor.public_phone }}</div>
+                    <div class="text-truncate"><i class="bi bi-envelope-fill text-danger me-2"></i>{{ donor.public_email }}</div>
+                  </div>
+                {% else %}
+                  <div class="privacy-box">
+                    <div class="fw-semibold text-dark mb-1">
+                      <i class="bi bi-shield-lock-fill text-danger me-1"></i>Contact Protected
+                    </div>
+                    <p class="mb-2">
+                      This donor has not enabled public contact sharing. Submit a Blood Request so
+                      an administrator can coordinate safely.
+                    </p>
+                    <a
+                      href="{{ url_for('request_blood', blood_group=donor.blood_group, city=donor.city) }}"
+                      class="btn btn-outline-bdms btn-sm w-100"
+                    >
+                      Request {{ donor.blood_group }} in {{ donor.city }}
+                    </a>
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="bdms-card p-5 text-center">
+        <i class="bi bi-search fs-1 text-danger mb-3 d-block"></i>
+        <h5 class="fw-bold text-dark">No Matching Donors Found</h5>
+        <p class="text-secondary small mb-3">
+          Try broadening your city or blood group filter, or submit a blood request for urgent admin
+          assistance.
+        </p>
+        <a href="{{ url_for('request_blood', blood_group=selected_blood_group, city=selected_city) }}" class="btn btn-bdms">
+          Submit a Blood Request
+        </a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const checkbox = document.getElementById("only_available");
+    const fallback = document.getElementById("only_available_fallback");
+    if (checkbox && fallback) {
+      checkbox.form.addEventListener("submit", () => {
+        fallback.disabled = checkbox.checked;
+      });
+    }
+  });
+</script>
+{% endblock %}

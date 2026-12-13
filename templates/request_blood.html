@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block title %}Request Blood | {{ brand_name }}{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        {% if submitted_request %}
+          <div class="bdms-card p-4 mb-4 border-success">
+            <div class="d-flex align-items-center gap-3">
+              <div class="awareness-icon bg-success-subtle text-success">
+                <i class="bi bi-check-circle-fill"></i>
+              </div>
+              <div>
+                <h5 class="fw-bold text-dark mb-1">
+                  Request #{{ submitted_request.id }} Submitted Successfully
+                </h5>
+                <p class="small text-secondary mb-0">
+                  Patient: <strong>{{ submitted_request.patient_name }}</strong> &bull;
+                  Blood Group: <strong>{{ submitted_request.blood_group }}</strong> ({{ submitted_request.required_units }} units) &bull;
+                  Hospital: <strong>{{ submitted_request.hospital }}, {{ submitted_request.city }}</strong> &bull;
+                  Status: <span class="badge bg-warning text-dark">{{ submitted_request.status }}</span>
+                </p>
+              </div>
+            </div>
+          </div>
+        {% endif %}
+
+        <div class="bdms-card p-4 p-md-5">
+          <div class="text-center mb-4">
+            <span class="bdms-pill mb-2">Emergency &amp; Scheduled Care</span>
+            <h2 class="fw-bold text-dark mt-2">Request Blood</h2>
+            <p class="text-secondary small mb-0">
+              Submit patient details and required units. Administrators review and coordinate approved
+              requests rapidly.
+            </p>
+          </div>
+
+          <form method="post" action="{{ url_for('request_blood') }}" class="needs-validation" novalidate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="patient_name" class="form-label fw-semibold">Patient Name <span class="text-danger">*</span></label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="patient_name"
+                  name="patient_name"
+                  value="{{ form_data.get('patient_name', '') }}"
+                  minlength="2"
+                  maxlength="100"
+                  required
+                />
+                <div class="invalid-feedback">Please enter the patient's full name.</div>
+              </div>
+
+              <div class="col-md-3">
+                <label for="blood_group" class="form-label fw-semibold">Blood Group <span class="text-danger">*</span></label>
+                <select class="form-select" id="blood_group" name="blood_group" required>
+                  <option value="" disabled {% if not form_data.get('blood_group') %}selected{% endif %}>Select</option>
+                  {% for bg in blood_groups %}
+                    <option value="{{ bg }}" {% if form_data.get('blood_group') == bg %}selected{% endif %}>{{ bg }}</option>
+                  {% endfor %}
+                </select>
+                <div class="invalid-feedback">Select required blood group.</div>
+              </div>
+
+              <div class="col-md-3">
+                <label for="required_units" class="form-label fw-semibold">Required Units <span class="text-danger">*</span></label>
+                <input
+                  type="number"
+                  class="form-control"
+                  id="required_units"
+                  name="required_units"
+                  value="{{ form_data.get('required_units', '1') }}"
+                  min="1"
+                  max="20"
+                  required
+                />
+                <div class="invalid-feedback">Enter 1 to 20 units.</div>
+              </div>
+
+              <div class="col-md-6">
+                <label for="hospital" class="form-label fw-semibold">Hospital Name <span class="text-danger">*</span></label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="hospital"
+                  name="hospital"
+                  placeholder="e.g., Apollo Hospital"
+                  value="{{ form_data.get('hospital', '') }}"
+                  minlength="2"
+                  maxlength="150"
+                  required
+                />
+                <div class="invalid-feedback">Enter hospital name.</div>
+              </div>
+
+              <div class="col-md-6">
+                <label for="city" class="form-label fw-semibold">City <span class="text-danger">*</span></label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="city"
+                  name="city"
+                  placeholder="e.g., Bengaluru"
+                  value="{{ form_data.get('city', '') }}"
+                  minlength="2"
+                  maxlength="80"
+                  required
+                />
+                <div class="invalid-feedback">Enter city name.</div>
+              </div>
+
+              <div class="col-md-8">
+                <label for="contact_details" class="form-label fw-semibold">Contact Details <span class="text-danger">*</span></label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="contact_details"
+                  name="contact_details"
+                  placeholder="Phone number / Attendant name or email"
+                  value="{{ form_data.get('contact_details', '') }}"
+                  minlength="7"
+                  maxlength="150"
+                  required
+                />
+                <div class="invalid-feedback">Provide valid contact phone or email details.</div>
+              </div>
+
+              <div class="col-md-4">
+                <label for="urgency" class="form-label fw-semibold">Urgency Level</label>
+                <select class="form-select" id="urgency" name="urgency">
+                  {% for lvl in urgency_levels %}
+                    <option value="{{ lvl }}" {% if form_data.get('urgency', 'Normal') == lvl %}selected{% endif %}>{{ lvl }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+
+              <div class="col-12">
+                <label for="notes" class="form-label fw-semibold">Additional Notes (Optional)</label>
+                <textarea
+                  class="form-control"
+                  id="notes"
+                  name="notes"
+                  rows="3"
+                  maxlength="500"
+                  placeholder="Ward number, doctor reference, or timing details..."
+                >{{ form_data.get('notes', '') }}</textarea>
+              </div>
+
+              <div class="col-12 mt-3">
+                <button type="submit" class="btn btn-bdms btn-lg w-100">
+                  <i class="bi bi-send-fill me-2"></i>Submit Blood Request
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
